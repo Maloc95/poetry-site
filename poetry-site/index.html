@@ -1,0 +1,1761 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>今日诗笺</title>
+  <style>
+    :root {
+      --bg-paper: #efe1c6;
+      --bg-ink: #d7be96;
+      --card: #fff9ed;
+      --card-edge: #d8c29f;
+      --ink: #2a1e16;
+      --muted: #6d5846;
+      --accent: #8f5a2f;
+      --accent-soft: #ead5bc;
+      --stamp-a: #b17842;
+      --stamp-b: #7e4f2a;
+      --stamp-c: #94744f;
+      --stamp-d: #5e4228;
+      --texture: rgba(104, 75, 44, .06);
+      --glow-a: #f5e7ce;
+      --glow-b: #e6cfa8;
+      --header-bg1: rgba(255, 248, 233, .95);
+      --header-bg2: rgba(246, 233, 208, .9);
+      --content-bg1: rgba(255, 248, 233, .7);
+      --content-bg2: rgba(255, 239, 214, .55);
+      --content-border: #d6b996;
+      --today-bg: rgba(255, 247, 231, .92);
+      --today-border: #ceb390;
+      --today-ink: #745a46;
+      --btn-border: #9f6a3d;
+      --btn-bg1: #f0d9bc;
+      --btn-bg2: #eac9a2;
+      --btn-ink: #4d2f1a;
+      --loading-ring: #caa57f;
+      --loading-ring-head: #8e5f37;
+      --shadow: rgba(50, 29, 12, .24);
+      --card-bg1: rgba(255, 250, 239, .98);
+      --card-bg2: rgba(255, 246, 229, .96);
+      --brand-title-ink: #4d301c;
+      --brand-sub-ink: #6d5846;
+      --scroll-track: rgba(170, 132, 92, .22);
+      --scroll-thumb: #b48559;
+      --scroll-thumb-hover: #9e6f44;
+      --danger: #9c4a3e;
+      --poem-content-weight: 500;
+      --poem-content-stroke: 0px;
+    }
+
+    :root[data-theme="dark"] {
+      --bg-paper: #141925;
+      --bg-ink: #0f1320;
+      --card: #181f2d;
+      --card-edge: #36435c;
+      --ink: #e8ddc8;
+      --muted: #ad9f87;
+      --accent: #c18d57;
+      --accent-soft: #3b2f2a;
+      --stamp-a: #355b8f;
+      --stamp-b: #1f3557;
+      --stamp-c: #6d4f67;
+      --stamp-d: #3f2b3d;
+      --texture: rgba(164, 180, 210, .06);
+      --glow-a: #1a2a40;
+      --glow-b: #211f38;
+      --header-bg1: rgba(34, 44, 62, .95);
+      --header-bg2: rgba(27, 34, 49, .9);
+      --content-bg1: rgba(27, 37, 53, .75);
+      --content-bg2: rgba(20, 29, 42, .55);
+      --content-border: #4b5e7a;
+      --today-bg: rgba(30, 39, 56, .95);
+      --today-border: #556984;
+      --today-ink: #c3b49b;
+      --btn-border: #5f7697;
+      --btn-bg1: #3b5475;
+      --btn-bg2: #2f4463;
+      --btn-ink: #efe4d1;
+      --loading-ring: #5d7597;
+      --loading-ring-head: #8ca6c9;
+      --shadow: rgba(6, 10, 19, .5);
+      --card-bg1: rgba(30, 38, 55, .98);
+      --card-bg2: rgba(22, 29, 44, .96);
+      --brand-title-ink: #f3e7d3;
+      --brand-sub-ink: #ccbda3;
+      --scroll-track: rgba(128, 152, 186, .2);
+      --scroll-thumb: #5f7697;
+      --scroll-thumb-hover: #7f96b7;
+      --danger: #c4867d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      font-family: "STKaiti", "KaiTi", "FangSong", "Noto Serif SC", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 420px at 100% -8%, var(--glow-a) 0%, transparent 62%),
+        radial-gradient(680px 360px at -8% 100%, var(--glow-b) 0%, transparent 70%),
+        repeating-linear-gradient(
+          -18deg,
+          var(--texture) 0,
+          var(--texture) 2px,
+          rgba(0, 0, 0, 0) 2px,
+          rgba(0, 0, 0, 0) 16px
+        ),
+        linear-gradient(145deg, var(--bg-paper), var(--bg-ink));
+      display: block;
+      padding: 24px;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: .35;
+      z-index: 0;
+      filter: blur(2px);
+    }
+
+    body::before {
+      width: 260px;
+      height: 260px;
+      right: -70px;
+      top: -80px;
+      background: radial-gradient(circle at 30% 30%, var(--stamp-a), var(--stamp-b) 70%);
+    }
+
+    body::after {
+      width: 220px;
+      height: 220px;
+      left: -80px;
+      bottom: -80px;
+      background: radial-gradient(circle at 65% 40%, var(--stamp-c), var(--stamp-d) 70%);
+    }
+
+    .wrap {
+      width: min(940px, 96vw);
+      background: linear-gradient(180deg, var(--card-bg1), var(--card-bg2));
+      border: 1px solid var(--card-edge);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px var(--shadow);
+      position: relative;
+      z-index: 1;
+      animation: cardIn .7s ease;
+      margin: 0 auto;
+    }
+
+    .wrap::before {
+      content: "";
+      position: absolute;
+      left: 12px;
+      top: 12px;
+      bottom: 12px;
+      width: 3px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #b57941, #7f4d29 45%, #b57941);
+      opacity: .55;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 22px 24px 18px 30px;
+      border-bottom: 1px solid var(--card-edge);
+      background: linear-gradient(180deg, var(--header-bg1), var(--header-bg2));
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      letter-spacing: 4px;
+      color: var(--brand-title-ink);
+      line-height: 1;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, .18);
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      letter-spacing: 2px;
+      color: var(--brand-sub-ink);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .date-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .today {
+      font-size: 13px;
+      color: var(--today-ink);
+      border: 1px solid var(--today-border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      background: var(--today-bg);
+      line-height: 1.2;
+    }
+
+    .today.lunar {
+      font-size: 12px;
+      opacity: .92;
+    }
+
+    .btn {
+      border: 1px solid var(--btn-border);
+      background: linear-gradient(180deg, var(--btn-bg1), var(--btn-bg2));
+      color: var(--btn-ink);
+      border-radius: 999px;
+      padding: 0 16px;
+      height: 38px;
+      cursor: pointer;
+      font-size: 15px;
+      font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+      letter-spacing: 2px;
+      transition: transform .2s, box-shadow .2s, filter .2s;
+      box-shadow: 0 6px 16px rgba(112, 67, 31, .18);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, .28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn.subtle {
+      padding: 0 14px;
+      font-size: 14px;
+    }
+
+    .main {
+      padding: 30px 28px 34px;
+    }
+
+    .poem-stage {
+      position: relative;
+      max-width: 860px;
+      margin: 0 auto;
+      padding-top: 48px;
+    }
+
+    .poem-actions {
+      position: absolute;
+      top: 2px;
+      right: 6px;
+      display: flex;
+      gap: 6px;
+      z-index: 2;
+    }
+
+    .star-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--today-border);
+      background: var(--today-bg);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 22px;
+      line-height: 1;
+      z-index: 2;
+      display: none;
+      padding: 0;
+      align-items: center;
+      justify-content: center;
+      font-family: "Segoe UI Symbol", "Noto Sans Symbols2", "Arial Unicode MS", sans-serif;
+    }
+
+    .weight-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--today-border);
+      background: var(--today-bg);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0;
+      font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+    }
+
+    .weight-btn:hover {
+      border-color: var(--btn-border);
+      color: var(--btn-ink);
+    }
+
+    .star-glyph {
+      display: inline-block;
+      transform: translateY(-1px);
+      line-height: 1;
+    }
+
+    .star-btn.active {
+      color: #d4a13f;
+      border-color: #c08d38;
+    }
+
+    .star-btn:disabled {
+      opacity: .45;
+      cursor: default;
+    }
+
+    .search-wrap {
+      margin: 0 auto 16px;
+      max-width: 860px;
+      border: 1px solid var(--card-edge);
+      border-radius: 14px;
+      padding: 12px;
+      background: linear-gradient(180deg, var(--content-bg1), var(--content-bg2));
+      display: none;
+    }
+
+    .search-setting {
+      position: fixed;
+      top: 88px;
+      right: 176px;
+      width: min(320px, calc(100vw - 24px));
+      border: 1px solid var(--card-edge);
+      border-radius: 12px;
+      background: linear-gradient(180deg, var(--content-bg1), var(--content-bg2));
+      box-shadow: 0 14px 32px var(--shadow);
+      padding: 10px;
+      z-index: 30;
+      display: none;
+    }
+
+    .search-setting.open {
+      display: block;
+    }
+
+    .setting-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--content-border);
+      color: var(--ink);
+      font-size: 14px;
+      cursor: move;
+      user-select: none;
+    }
+
+    .setting-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .setting-line input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--btn-border);
+      cursor: pointer;
+    }
+
+    .setting-number {
+      width: 90px;
+      border: 1px solid var(--today-border);
+      border-radius: 8px;
+      background: var(--today-bg);
+      color: var(--ink);
+      padding: 6px 8px;
+      font-size: 14px;
+      font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+      text-align: right;
+      outline: none;
+    }
+
+    .setting-tip {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .search-wrap.open {
+      display: block;
+      animation: cardIn .25s ease;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .sub-btn {
+      border: 1px solid var(--today-border);
+      background: var(--today-bg);
+      color: var(--today-ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+      letter-spacing: 1px;
+    }
+
+    .sub-btn.active {
+      border-color: var(--btn-border);
+      color: var(--btn-ink);
+      background: linear-gradient(180deg, var(--btn-bg1), var(--btn-bg2));
+    }
+
+    .search-input-row {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 160px;
+      border: 1px solid var(--today-border);
+      border-radius: 10px;
+      background: var(--today-bg);
+      color: var(--ink);
+      padding: 8px 10px;
+      font-size: 15px;
+      font-family: "STKaiti", "KaiTi", "Noto Serif SC", serif;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--btn-border);
+      box-shadow: 0 0 0 2px rgba(176, 125, 71, .15);
+    }
+
+    .search-hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .search-results {
+      position: fixed;
+      top: 92px;
+      right: 16px;
+      width: min(440px, calc(100vw - 32px));
+      max-height: min(72vh, 680px);
+      border: 1px dashed var(--content-border);
+      border-radius: 14px;
+      padding: 10px;
+      background: linear-gradient(180deg, var(--content-bg1), var(--content-bg2));
+      display: none;
+      z-index: 20;
+      box-shadow: 0 16px 36px var(--shadow);
+      overflow: hidden;
+    }
+
+    .bookmark-panel {
+      position: fixed;
+      top: 92px;
+      left: 16px;
+      width: min(400px, calc(100vw - 32px));
+      max-height: min(72vh, 680px);
+      border: 1px dashed var(--content-border);
+      border-radius: 14px;
+      padding: 10px;
+      background: linear-gradient(180deg, var(--content-bg1), var(--content-bg2));
+      display: none;
+      z-index: 20;
+      box-shadow: 0 16px 36px var(--shadow);
+      overflow: hidden;
+    }
+
+    .bookmark-panel.open {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .search-results.open {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .result-head {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: move;
+      user-select: none;
+      gap: 8px;
+      border-bottom: 1px dashed var(--content-border);
+      padding-bottom: 6px;
+    }
+
+    .result-head-title {
+      font-size: 14px;
+      color: var(--ink);
+      letter-spacing: 1px;
+      min-width: 72px;
+    }
+
+    .result-head-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .bookmark-head {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      gap: 8px;
+      border-bottom: 1px dashed var(--content-border);
+      padding-bottom: 6px;
+      cursor: move;
+      user-select: none;
+    }
+
+    #resultStat {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .result-list {
+      max-height: calc(72vh - 100px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: grid;
+      gap: 8px;
+      padding-right: 10px;
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+    }
+
+    .result-list::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .result-list::-webkit-scrollbar-track {
+      background: var(--scroll-track);
+      border-radius: 999px;
+    }
+
+    .result-list::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--scroll-thumb), var(--scroll-thumb-hover));
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    .result-list::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, var(--scroll-thumb-hover), var(--scroll-thumb));
+    }
+
+    .bookmark-list {
+      max-height: calc(72vh - 100px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: grid;
+      gap: 8px;
+      padding: 2px 8px;
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+    }
+
+    .bookmark-list::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .bookmark-list::-webkit-scrollbar-track {
+      background: var(--scroll-track);
+      border-radius: 999px;
+    }
+
+    .bookmark-list::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--scroll-thumb), var(--scroll-thumb-hover));
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+
+    .bookmark-item {
+      border: 1px solid var(--today-border);
+      border-radius: 10px;
+      background: var(--today-bg);
+      padding: 8px 10px;
+      width: 100%;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24);
+    }
+
+    .bookmark-main {
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .bookmark-remove {
+      border: 1px solid var(--today-border);
+      background: transparent;
+      color: var(--danger);
+      border-radius: 999px;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      line-height: 1;
+      font-size: 16px;
+    }
+
+    .bookmark-empty {
+      color: var(--muted);
+      padding: 14px 6px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .result-item {
+      border: 1px solid var(--today-border);
+      border-radius: 10px;
+      background: var(--today-bg);
+      padding: 8px 10px;
+      cursor: pointer;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .result-item:hover {
+      border-color: var(--btn-border);
+      transform: translateY(-1px);
+    }
+
+    .result-title {
+      font-size: 16px;
+      color: var(--ink);
+      margin-bottom: 3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .result-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .result-snippet {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ornament {
+      width: min(420px, 90%);
+      margin: 0 auto 10px;
+      height: 16px;
+      position: relative;
+    }
+
+    .ornament::before,
+    .ornament::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      width: calc(50% - 18px);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #b58b62, transparent);
+    }
+
+    .ornament::before {
+      left: 0;
+    }
+
+    .ornament::after {
+      right: 0;
+    }
+
+    .ornament span {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #a07149;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .title {
+      font-size: 34px;
+      text-align: center;
+      margin: 6px 0 10px;
+      letter-spacing: 3px;
+      text-shadow: 0 1px 0 #f9eedb;
+      font-weight: 500;
+    }
+
+    .meta {
+      text-align: center;
+      color: var(--muted);
+      margin-bottom: 22px;
+      font-size: 15px;
+      letter-spacing: 1px;
+      font-weight: 420;
+    }
+
+    .content {
+      white-space: normal;
+      line-height: 2;
+      font-size: 24px;
+      text-align: center;
+      letter-spacing: 1px;
+      min-height: 180px;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 1px dashed var(--content-border);
+      background: linear-gradient(180deg, var(--content-bg1), var(--content-bg2));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5);
+      transition: opacity .35s ease, transform .35s ease;
+      overflow-wrap: anywhere;
+    }
+
+    .poem-line {
+      margin: 0;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+      font-weight: var(--poem-content-weight);
+      -webkit-text-stroke: var(--poem-content-stroke) currentColor;
+    }
+
+    .poem-line + .poem-line {
+      margin-top: .35em;
+    }
+
+    .poem-gap {
+      margin: .55em 0;
+      height: .25em;
+    }
+
+    .content.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .content.hide {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .foot {
+      text-align: center;
+      color: #745f4d;
+      font-size: 13px;
+      padding: 0 20px 24px;
+      letter-spacing: 1px;
+    }
+
+    .loading,
+    .error {
+      text-align: center;
+      color: var(--muted);
+      padding: 34px 0;
+      font-size: 17px;
+      letter-spacing: 1px;
+    }
+
+    .loading::after {
+      content: "";
+      display: block;
+      width: 34px;
+      height: 34px;
+      margin: 14px auto 0;
+      border: 2px solid var(--loading-ring);
+      border-top-color: var(--loading-ring-head);
+      border-radius: 50%;
+      animation: spin .9s linear infinite;
+    }
+
+    @keyframes cardIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(.995);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 14px;
+      }
+
+      .top {
+        padding: 18px 14px 14px 20px;
+      }
+
+      .brand-title {
+        font-size: 19px;
+      }
+
+      .brand-sub,
+      .today {
+        font-size: 12px;
+      }
+
+      .top-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .search-input-row {
+        flex-wrap: wrap;
+      }
+
+      .search-input {
+        width: 100%;
+      }
+
+      .search-results {
+        left: 10px;
+        right: 10px;
+        top: auto;
+        bottom: 10px;
+        width: auto;
+        max-height: 62vh;
+      }
+
+      .search-setting {
+        left: 10px;
+        right: 10px;
+        top: auto;
+        bottom: 10px;
+        width: auto;
+      }
+
+      .setting-head {
+        cursor: default;
+      }
+
+      .bookmark-panel {
+        left: 10px;
+        right: 10px;
+        top: auto;
+        bottom: 10px;
+        width: auto;
+        max-height: 62vh;
+      }
+
+      .result-head {
+        cursor: default;
+        grid-template-columns: 1fr;
+      }
+
+      .bookmark-head {
+        cursor: default;
+      }
+
+      .result-list {
+        max-height: calc(62vh - 104px);
+      }
+
+      .bookmark-list {
+        max-height: calc(62vh - 104px);
+      }
+
+      .date-stack {
+        align-items: flex-start;
+      }
+
+      .title {
+        font-size: 27px;
+      }
+
+      .content {
+        font-size: 20px;
+        line-height: 1.9;
+        min-height: 150px;
+        padding: 14px;
+      }
+
+      .star-btn {
+        right: 0;
+      }
+
+      .main {
+        padding: 22px 14px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="wrap">
+    <header class="top">
+      <div class="brand">
+        <div class="brand-title">今日诗笺</div>
+        <div class="brand-sub">Poem of the Moment</div>
+      </div>
+      <div class="top-right">
+        <div class="date-stack">
+          <div class="today" id="todayText"></div>
+          <div class="today lunar" id="lunarText"></div>
+        </div>
+        <button class="btn subtle" id="searchBtn" title="搜索" aria-label="搜索">搜索</button>
+        <button class="btn subtle" id="bookmarkListBtn">书签</button>
+        <button class="btn" id="themeBtn" title="切换深色模式">深色</button>
+        <button class="btn" id="refreshBtn">再读一首</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="search-wrap" id="searchWrap">
+        <div class="search-row">
+          <button class="sub-btn active" data-field="title">诗词标题</button>
+          <button class="sub-btn" data-field="author">作者</button>
+          <button class="sub-btn" data-field="dynasty">年代</button>
+          <button class="sub-btn" data-field="content">内容</button>
+        </div>
+        <div class="search-input-row">
+          <input class="search-input" id="searchInput" placeholder="输入关键词后回车或点查询" />
+          <button class="btn subtle" id="searchRunBtn">查询</button>
+          <button class="btn subtle" id="searchCloseBtn">收起</button>
+        </div>
+        <div class="search-hint" id="searchHint">当前按：诗词标题</div>
+      </section>
+
+      <section class="search-setting" id="searchSetting">
+        <div class="setting-head">
+          <span>年代搜索设置</span>
+          <button class="btn subtle" id="settingCloseBtn">关闭</button>
+        </div>
+        <label class="setting-line">
+          <span>开启结果条数上限</span>
+          <input type="checkbox" id="dynastyLimitEnabled" checked />
+        </label>
+        <label class="setting-line">
+          <span>上限条数</span>
+          <input class="setting-number" id="dynastyLimitValue" type="number" min="50" max="2000" step="50" value="500" />
+        </label>
+        <div class="setting-tip">仅对“年代”搜索生效，默认前 500 条。长按“搜索”按钮打开本窗口。</div>
+      </section>
+
+      <section class="search-results" id="searchResults">
+        <div class="result-head">
+          <div class="result-head-title">搜索结果</div>
+          <div id="resultStat">检索结果</div>
+          <div class="result-head-actions">
+            <button class="btn subtle" id="resultCloseBtn">关闭</button>
+          </div>
+        </div>
+        <div class="result-list" id="resultList"></div>
+      </section>
+
+      <section class="bookmark-panel" id="bookmarkPanel">
+        <div class="bookmark-head">
+          <div class="result-head-title">本地书签</div>
+          <div id="bookmarkStat">共 0 首</div>
+          <div class="result-head-actions">
+            <button class="btn subtle" id="bookmarkCloseBtn">关闭</button>
+          </div>
+        </div>
+        <div class="bookmark-list" id="bookmarkList"></div>
+      </section>
+
+      <div class="ornament"><span>阅</span></div>
+      <div class="poem-stage">
+        <div class="poem-actions">
+          <button class="weight-btn" id="weightBtn" title="切换粗细" aria-label="切换粗细">细</button>
+          <button class="star-btn" id="starBtn" title="收藏此诗" aria-label="收藏此诗" disabled><span class="star-glyph" aria-hidden="true">☆</span></button>
+        </div>
+        <div id="status" class="loading">正在取一首诗...</div>
+        <h1 id="title" class="title" style="display:none;"></h1>
+        <div id="meta" class="meta" style="display:none;"></div>
+        <article id="content" class="content hide" style="display:none;"></article>
+      </div>
+    </main>
+
+    <footer class="foot">每次打开页面，皆与一首诗重逢</footer>
+  </section>
+
+  <script>
+    // TODO: 改成你自己的 Worker 地址
+    const API_BASE = "";
+
+    const statusEl = document.getElementById("status");
+    const titleEl = document.getElementById("title");
+    const metaEl = document.getElementById("meta");
+    const contentEl = document.getElementById("content");
+    const starBtn = document.getElementById("starBtn");
+    const weightBtn = document.getElementById("weightBtn");
+    const btn = document.getElementById("refreshBtn");
+    const searchBtn = document.getElementById("searchBtn");
+    const bookmarkListBtn = document.getElementById("bookmarkListBtn");
+    const themeBtn = document.getElementById("themeBtn");
+    const todayTextEl = document.getElementById("todayText");
+    const lunarTextEl = document.getElementById("lunarText");
+    const searchWrapEl = document.getElementById("searchWrap");
+    const searchSettingEl = document.getElementById("searchSetting");
+    const searchInputEl = document.getElementById("searchInput");
+    const searchRunBtnEl = document.getElementById("searchRunBtn");
+    const searchCloseBtnEl = document.getElementById("searchCloseBtn");
+    const searchHintEl = document.getElementById("searchHint");
+    const searchResultsEl = document.getElementById("searchResults");
+    const resultStatEl = document.getElementById("resultStat");
+    const resultListEl = document.getElementById("resultList");
+    const resultCloseBtnEl = document.getElementById("resultCloseBtn");
+    const resultHeadEl = searchResultsEl.querySelector(".result-head");
+    const bookmarkPanelEl = document.getElementById("bookmarkPanel");
+    const bookmarkListEl = document.getElementById("bookmarkList");
+    const bookmarkStatEl = document.getElementById("bookmarkStat");
+    const bookmarkCloseBtnEl = document.getElementById("bookmarkCloseBtn");
+    const bookmarkHeadEl = bookmarkPanelEl.querySelector(".bookmark-head");
+    const settingCloseBtnEl = document.getElementById("settingCloseBtn");
+    const dynastyLimitEnabledEl = document.getElementById("dynastyLimitEnabled");
+    const dynastyLimitValueEl = document.getElementById("dynastyLimitValue");
+    const searchSettingHeadEl = searchSettingEl.querySelector(".setting-head");
+    const rootEl = document.documentElement;
+    const subBtns = Array.from(document.querySelectorAll(".sub-btn"));
+    let currentSearchField = "title";
+    let currentPoem = null;
+    const BOOKMARK_KEY = "poetry-bookmarks-v1";
+    const SEARCH_SETTING_KEY = "poetry-search-setting-v1";
+    const POEM_WEIGHT_KEY = "poetry-weight-level-v1";
+
+    function normalizePoemLines(rawText) {
+      const text = String(rawText || "").replace(/\r\n?/g, "\n").trim();
+      if (!text) return ["暂无内容"];
+
+      const byLine = text.split("\n").map((line) => line.trim());
+      const hasMultiLine = byLine.filter((line) => line.length > 0).length > 1;
+
+      if (hasMultiLine) {
+        return byLine;
+      }
+
+      const oneLine = byLine[0] || text;
+      const segments = oneLine.match(/[^。！？；]+[。！？；]?/g) || [oneLine];
+      const clean = segments.map((x) => x.trim()).filter(Boolean);
+      return clean.length > 1 ? clean : [oneLine];
+    }
+
+    function renderPoemContent(text) {
+      const lines = normalizePoemLines(text);
+      const html = lines
+        .map((line) => {
+          if (!line) return '<p class="poem-gap" aria-hidden="true"></p>';
+          return `<p class="poem-line">${line.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`;
+        })
+        .join("");
+
+      const nonEmpty = lines.filter((line) => line && line.trim().length > 0);
+      const avgLen = nonEmpty.length
+        ? nonEmpty.reduce((sum, line) => sum + line.length, 0) / nonEmpty.length
+        : 0;
+
+      contentEl.innerHTML = html;
+      contentEl.style.maxWidth = nonEmpty.length >= 10 ? "860px" : "760px";
+      contentEl.style.textAlign = avgLen > 24 && nonEmpty.length <= 4 ? "left" : "center";
+    }
+
+    function getPreferredTheme() {
+      const saved = localStorage.getItem("poetry-theme");
+      if (saved === "dark" || saved === "light") return saved;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+
+    function showPoem(poem) {
+      currentPoem = poem;
+      titleEl.textContent = poem.title || "无题";
+      metaEl.textContent = `${poem.dynasty || "佚名"} · ${poem.author || "佚名"}`;
+      renderPoemContent(poem.content || "");
+      updateBookmarkBtn();
+      contentEl.classList.remove("show");
+      contentEl.classList.add("hide");
+
+      statusEl.style.display = "none";
+      titleEl.style.display = "block";
+      metaEl.style.display = "block";
+      contentEl.style.display = "block";
+
+      requestAnimationFrame(() => {
+        contentEl.classList.remove("hide");
+        contentEl.classList.add("show");
+      });
+    }
+
+    function setSearchOpen(open) {
+      searchWrapEl.classList.toggle("open", open);
+      searchBtn.classList.toggle("active", open);
+      if (open) searchInputEl.focus();
+    }
+
+    function loadSearchSetting() {
+      const fallback = { dynastyLimitEnabled: true, dynastyLimit: 500 };
+      try {
+        const raw = localStorage.getItem(SEARCH_SETTING_KEY);
+        const cfg = JSON.parse(raw || "{}");
+        const enabled = cfg?.dynastyLimitEnabled !== false;
+        const value = Number(cfg?.dynastyLimit || 500);
+        return {
+          dynastyLimitEnabled: enabled,
+          dynastyLimit: Number.isFinite(value) ? Math.min(Math.max(value, 50), 2000) : 500
+        };
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveSearchSetting(setting) {
+      localStorage.setItem(SEARCH_SETTING_KEY, JSON.stringify(setting));
+    }
+
+    function getSearchSetting() {
+      return {
+        dynastyLimitEnabled: dynastyLimitEnabledEl.checked,
+        dynastyLimit: Math.min(Math.max(Number(dynastyLimitValueEl.value || 500), 50), 2000)
+      };
+    }
+
+    function applySearchSettingUi(setting) {
+      dynastyLimitEnabledEl.checked = !!setting.dynastyLimitEnabled;
+      dynastyLimitValueEl.value = String(setting.dynastyLimit || 500);
+      dynastyLimitValueEl.disabled = !dynastyLimitEnabledEl.checked;
+    }
+
+    function setSearchSettingOpen(open) {
+      searchSettingEl.classList.toggle("open", open);
+    }
+
+    function getPoemWeightLevel() {
+      const v = Number(localStorage.getItem(POEM_WEIGHT_KEY) || 0);
+      if (!Number.isFinite(v)) return 0;
+      return Math.min(Math.max(v, 0), 1);
+    }
+
+    function applyPoemWeightLevel(level) {
+      const lv = Math.min(Math.max(Number(level) || 0, 0), 1);
+      if (lv === 0) {
+        rootEl.style.setProperty("--poem-content-weight", "420");
+        rootEl.style.setProperty("--poem-content-stroke", "0px");
+        weightBtn.textContent = "细";
+      } else {
+        rootEl.style.setProperty("--poem-content-weight", "760");
+        rootEl.style.setProperty("--poem-content-stroke", "0.2px");
+        weightBtn.textContent = "粗";
+      }
+      localStorage.setItem(POEM_WEIGHT_KEY, String(lv));
+      weightBtn.dataset.level = String(lv);
+    }
+
+    function cyclePoemWeight() {
+      const cur = Number(weightBtn.dataset.level || getPoemWeightLevel() || 0);
+      const next = (cur + 1) % 2;
+      applyPoemWeightLevel(next);
+    }
+
+    function resetSearchSettingPosition() {
+      searchSettingEl.style.right = "176px";
+      searchSettingEl.style.top = "88px";
+      searchSettingEl.style.left = "";
+      searchSettingEl.style.bottom = "";
+    }
+
+    function getBookmarks() {
+      try {
+        const raw = localStorage.getItem(BOOKMARK_KEY);
+        const arr = JSON.parse(raw || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveBookmarks(list) {
+      localStorage.setItem(BOOKMARK_KEY, JSON.stringify(list));
+    }
+
+    function poemId(poem) {
+      if (poem && poem.id != null) return `id:${poem.id}`;
+      return `fallback:${poem?.title || ""}|${poem?.author || ""}|${poem?.dynasty || ""}`;
+    }
+
+    function isBookmarked(poem) {
+      if (!poem) return false;
+      const list = getBookmarks();
+      const pid = poemId(poem);
+      return list.some((x) => poemId(x) === pid);
+    }
+
+    function updateBookmarkBtn() {
+      const marked = isBookmarked(currentPoem);
+      starBtn.disabled = !currentPoem;
+      starBtn.style.display = currentPoem ? "inline-flex" : "none";
+      const glyph = starBtn.querySelector(".star-glyph");
+      if (glyph) glyph.textContent = marked ? "★" : "☆";
+      starBtn.classList.toggle("active", marked);
+    }
+
+    function toggleBookmark() {
+      if (!currentPoem) return;
+      const list = getBookmarks();
+      const pid = poemId(currentPoem);
+      const idx = list.findIndex((x) => poemId(x) === pid);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+      } else {
+        list.unshift({
+          id: currentPoem.id,
+          title: currentPoem.title || "无题",
+          dynasty: currentPoem.dynasty || "佚名",
+          author: currentPoem.author || "佚名",
+          content: currentPoem.content || ""
+        });
+        if (list.length > 200) list.length = 200;
+      }
+      saveBookmarks(list);
+      updateBookmarkBtn();
+      renderBookmarks();
+    }
+
+    function setBookmarkPanelOpen(open) {
+      bookmarkPanelEl.classList.toggle("open", open);
+      bookmarkListBtn.textContent = open ? "收起签" : "书签";
+      if (open) renderBookmarks();
+    }
+
+    function resetBookmarkWindowPosition() {
+      bookmarkPanelEl.style.left = "16px";
+      bookmarkPanelEl.style.top = "92px";
+      bookmarkPanelEl.style.right = "";
+      bookmarkPanelEl.style.bottom = "";
+    }
+
+    function removeBookmarkById(pid) {
+      const list = getBookmarks().filter((x) => poemId(x) !== pid);
+      saveBookmarks(list);
+      renderBookmarks();
+      updateBookmarkBtn();
+    }
+
+    function renderBookmarks() {
+      const list = getBookmarks();
+      bookmarkStatEl.textContent = `共 ${list.length} 首`;
+      if (list.length === 0) {
+        bookmarkListEl.innerHTML = '<div class="bookmark-empty">还没有收藏，先读一首喜欢的诗吧</div>';
+        return;
+      }
+
+      bookmarkListEl.innerHTML = list.map((item, idx) => `
+        <div class="bookmark-item" data-idx="${idx}">
+          <div class="bookmark-main">
+            <div class="result-title">${escapeHtml(item.title || "无题")}</div>
+            <div class="result-meta">${escapeHtml(item.dynasty || "佚名")} · ${escapeHtml(item.author || "佚名")}</div>
+            <div class="result-snippet">${escapeHtml(snippet(item.content || ""))}</div>
+          </div>
+          <button class="bookmark-remove" title="移除收藏">×</button>
+        </div>
+      `).join("");
+
+      bookmarkListEl.querySelectorAll(".bookmark-item").forEach((el) => {
+        const idx = Number(el.dataset.idx || 0);
+        const item = list[idx];
+        const main = el.querySelector(".bookmark-main");
+        const remove = el.querySelector(".bookmark-remove");
+        if (main) {
+          main.addEventListener("click", () => {
+            showPoem(item);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        }
+        if (remove) {
+          remove.addEventListener("click", (e) => {
+            e.stopPropagation();
+            removeBookmarkById(poemId(item));
+          });
+        }
+      });
+    }
+
+    function normalizeDynastyKeyword(input) {
+      const text = String(input || "").trim();
+      if (!text) return [];
+      const set = new Set([text]);
+
+      const map = {
+        "唐": ["唐代"],
+        "唐代": ["唐"],
+        "宋": ["宋代", "北宋", "南宋"],
+        "宋代": ["宋", "北宋", "南宋"],
+        "元": ["元代"],
+        "元代": ["元"],
+        "明": ["明代"],
+        "明代": ["明"],
+        "清": ["清代", "清末近现代初", "清末民初"],
+        "清代": ["清", "清末近现代初", "清末民初"],
+        "先秦": ["先秦两汉"],
+        "先秦两汉": ["先秦"]
+      };
+
+      (map[text] || []).forEach((x) => set.add(x));
+      return Array.from(set);
+    }
+
+    async function fetchAllPages(baseParams, maxPages = 8, maxItems = Infinity) {
+      let page = 1;
+      let merged = [];
+      let total = null;
+
+      while (page <= maxPages) {
+        const params = new URLSearchParams(baseParams);
+        params.set("page", String(page));
+        params.set("pageSize", "50");
+
+        const res = await fetch(`${API_BASE}/api/search?${params.toString()}`, { cache: "no-store" });
+        const json = await res.json();
+        const list = Array.isArray(json?.data)
+          ? json.data
+          : (Array.isArray(json?.results) ? json.results : []);
+        if (total == null && Number.isFinite(Number(json?.total))) {
+          total = Number(json.total);
+        }
+
+        if (!list.length) break;
+        merged = merged.concat(list);
+        if (merged.length >= maxItems) {
+          merged = merged.slice(0, maxItems);
+          break;
+        }
+
+        if (list.length < 50) break;
+        page += 1;
+      }
+
+      return { items: merged, total };
+    }
+
+    function setSearchField(field) {
+      currentSearchField = field;
+      subBtns.forEach((el) => {
+        el.classList.toggle("active", el.dataset.field === field);
+      });
+      const map = {
+        title: "诗词标题",
+        author: "作者",
+        dynasty: "年代",
+        content: "内容"
+      };
+      searchHintEl.textContent = `当前按：${map[field] || "诗词标题"}`;
+    }
+
+    function resetResultWindowPosition() {
+      searchResultsEl.style.left = "";
+      searchResultsEl.style.top = "";
+      searchResultsEl.style.right = "16px";
+      searchResultsEl.style.bottom = "";
+    }
+
+    function enableWindowDrag(panelEl, handleEl) {
+      if (!panelEl || !handleEl) return;
+
+      let dragging = false;
+      let offsetX = 0;
+      let offsetY = 0;
+
+      function onMove(e) {
+        if (!dragging) return;
+        if (window.innerWidth <= 760) return;
+
+        const maxLeft = Math.max(8, window.innerWidth - panelEl.offsetWidth - 8);
+        const maxTop = Math.max(8, window.innerHeight - panelEl.offsetHeight - 8);
+        const nextLeft = Math.min(Math.max(8, e.clientX - offsetX), maxLeft);
+        const nextTop = Math.min(Math.max(8, e.clientY - offsetY), maxTop);
+
+        panelEl.style.left = `${nextLeft}px`;
+        panelEl.style.top = `${nextTop}px`;
+        panelEl.style.right = "auto";
+        panelEl.style.bottom = "auto";
+      }
+
+      function onUp() {
+        dragging = false;
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+      }
+
+      handleEl.addEventListener("mousedown", (e) => {
+        if (window.innerWidth <= 760) return;
+        if (e.target.closest("button")) return;
+        dragging = true;
+
+        const rect = panelEl.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+
+        panelEl.style.left = `${rect.left}px`;
+        panelEl.style.top = `${rect.top}px`;
+        panelEl.style.right = "auto";
+        panelEl.style.bottom = "auto";
+
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
+    }
+
+    function escapeHtml(text) {
+      return String(text || "").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function snippet(text, max = 40) {
+      const t = String(text || "").replace(/\s+/g, " ").trim();
+      if (t.length <= max) return t;
+      return `${t.slice(0, max)}...`;
+    }
+
+    function renderSearchResults(list, keyword, total = null) {
+      if (!Array.isArray(list) || list.length === 0) {
+        resultStatEl.textContent = `未找到“${keyword}”相关结果`;
+        resultListEl.innerHTML = "";
+        searchResultsEl.classList.add("open");
+        return;
+      }
+
+      const shown = list.length;
+      const totalCount = Number.isFinite(total) ? Number(total) : shown;
+      resultStatEl.textContent = `已显示 ${shown} / 共 ${totalCount} 条，点击可查看`;
+      resultListEl.innerHTML = list.map((item, idx) => `
+        <div class="result-item" data-idx="${idx}">
+          <div class="result-title">${escapeHtml(item.title || "无题")}</div>
+          <div class="result-meta">${escapeHtml(item.dynasty || "佚名")} · ${escapeHtml(item.author || "佚名")}</div>
+          <div class="result-snippet">${escapeHtml(snippet(item.content || ""))}</div>
+        </div>
+      `).join("");
+      searchResultsEl.classList.add("open");
+
+      resultListEl.querySelectorAll(".result-item").forEach((el) => {
+        el.addEventListener("click", () => {
+          const idx = Number(el.dataset.idx || 0);
+          const selected = list[idx];
+          if (!selected) return;
+          showPoem(selected);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    async function runSearch() {
+      const kw = searchInputEl.value.trim();
+      if (!kw) {
+        resultStatEl.textContent = "请输入关键词";
+        searchResultsEl.classList.add("open");
+        return;
+      }
+
+      resultStatEl.textContent = `正在检索“${kw}”...`;
+      searchResultsEl.classList.add("open");
+      resultListEl.innerHTML = "";
+
+      try {
+        let list = [];
+        let totalHint = null;
+
+        if (currentSearchField === "dynasty") {
+          const setting = getSearchSetting();
+          const maxItems = setting.dynastyLimitEnabled ? setting.dynastyLimit : Infinity;
+          const maxPages = setting.dynastyLimitEnabled
+            ? Math.max(1, Math.ceil(maxItems / 50))
+            : 20;
+
+          const keys = normalizeDynastyKeyword(kw);
+          const all = [];
+
+          for (const key of keys) {
+            const p = new URLSearchParams();
+            p.set("dynasty", key);
+            const { items } = await fetchAllPages(p, maxPages, maxItems);
+            all.push(...items);
+            if (all.length >= maxItems) break;
+          }
+
+          const uniq = new Map();
+          all.forEach((item) => {
+            const id = item && item.id != null ? `id:${item.id}` : poemId(item);
+            if (!uniq.has(id)) uniq.set(id, item);
+          });
+          list = Array.from(uniq.values());
+          if (Number.isFinite(maxItems)) list = list.slice(0, maxItems);
+          totalHint = list.length;
+        } else {
+          const params = new URLSearchParams();
+          const maxPages = currentSearchField === "author" ? 60 : 20;
+
+          if (currentSearchField === "author") {
+            params.set("author", kw);
+          } else {
+            params.set("keyword", kw);
+            params.set("field", currentSearchField);
+            params.set("search_field", currentSearchField);
+          }
+
+          const out = await fetchAllPages(params, maxPages);
+          list = out.items;
+          totalHint = out.total;
+
+          if (currentSearchField === "title") {
+            list = list.filter((x) => String(x.title || "").includes(kw));
+            totalHint = list.length;
+          } else if (currentSearchField === "content") {
+            list = list.filter((x) => String(x.content || "").includes(kw));
+            totalHint = list.length;
+          }
+        }
+
+        renderSearchResults(list, kw, totalHint);
+      } catch (err) {
+        resultStatEl.textContent = "搜索失败：请确认后端已提供 /api/search 接口";
+        resultListEl.innerHTML = "";
+        searchResultsEl.classList.add("open");
+      }
+    }
+
+    function applyTheme(theme) {
+      rootEl.dataset.theme = theme;
+      themeBtn.textContent = theme === "dark" ? "浅色" : "深色";
+      localStorage.setItem("poetry-theme", theme);
+    }
+
+    function setTodayText() {
+      const now = new Date();
+      const txt = now.toLocaleDateString("zh-CN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        weekday: "short"
+      });
+      todayTextEl.textContent = txt;
+
+      try {
+        const lunar = new Intl.DateTimeFormat("zh-Hans-CN-u-ca-chinese", {
+          year: "numeric",
+          month: "long",
+          day: "numeric"
+        }).format(now);
+        lunarTextEl.textContent = `农历 ${normalizeLunarText(lunar)}`;
+      } catch (e) {
+        lunarTextEl.textContent = "农历日期不可用";
+      }
+    }
+
+    function normalizeLunarText(text) {
+      const digits = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+      const monthNames = ["", "正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊"];
+
+      function yearToCn(str) {
+        return String(str).replace(/\d/g, (d) => digits[Number(d)]);
+      }
+
+      function dayToCn(n) {
+        if (!Number.isFinite(n) || n < 1 || n > 30) return String(n);
+        if (n <= 10) return `初${digits[n]}`;
+        if (n < 20) return `十${n === 10 ? "" : digits[n - 10]}`;
+        if (n === 20) return "二十";
+        if (n < 30) return `廿${digits[n - 20]}`;
+        return "三十";
+      }
+
+      function monthToCn(n) {
+        if (!Number.isFinite(n) || n < 1 || n > 12) return String(n);
+        return monthNames[n];
+      }
+
+      let out = String(text || "").trim();
+
+      out = out.replace(/(\d{4})(?=年)/, (_, y) => yearToCn(y));
+      out = out.replace(/闰(\d{1,2})(?=月)/g, (_, m) => `闰${monthToCn(Number(m))}`);
+      out = out.replace(/(^|[^闰])(\d{1,2})(?=月)/g, (_, p1, m) => `${p1}${monthToCn(Number(m))}`);
+      out = out.replace(/月(\d{1,2})(?!\d)/, (_, d) => `月${dayToCn(Number(d))}`);
+
+      return out;
+    }
+
+    async function loadPoem() {
+      statusEl.style.display = "block";
+      statusEl.className = "loading";
+      statusEl.textContent = "正在取一首诗...";
+      titleEl.style.display = "none";
+      metaEl.style.display = "none";
+      contentEl.style.display = "none";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/random`, { cache: "no-store" });
+        const json = await res.json();
+        const poem = json && json.data;
+        if (!poem) throw new Error("empty");
+        showPoem(poem);
+      } catch (err) {
+        statusEl.style.display = "block";
+        statusEl.className = "error";
+        statusEl.textContent = "加载失败，请稍后重试";
+      }
+    }
+
+    btn.addEventListener("click", loadPoem);
+    let searchBtnPressTimer = null;
+    let searchBtnLongPressed = false;
+
+    function clearSearchPressTimer() {
+      if (searchBtnPressTimer) {
+        clearTimeout(searchBtnPressTimer);
+        searchBtnPressTimer = null;
+      }
+    }
+
+    searchBtn.addEventListener("mousedown", () => {
+      searchBtnLongPressed = false;
+      clearSearchPressTimer();
+      searchBtnPressTimer = window.setTimeout(() => {
+        searchBtnLongPressed = true;
+        setSearchSettingOpen(true);
+      }, 480);
+    });
+
+    searchBtn.addEventListener("mouseup", clearSearchPressTimer);
+    searchBtn.addEventListener("mouseleave", clearSearchPressTimer);
+
+    searchBtn.addEventListener("touchstart", () => {
+      searchBtnLongPressed = false;
+      clearSearchPressTimer();
+      searchBtnPressTimer = window.setTimeout(() => {
+        searchBtnLongPressed = true;
+        setSearchSettingOpen(true);
+      }, 520);
+    }, { passive: true });
+
+    searchBtn.addEventListener("touchend", clearSearchPressTimer);
+
+    searchBtn.addEventListener("click", (e) => {
+      if (searchBtnLongPressed) {
+        e.preventDefault();
+        searchBtnLongPressed = false;
+        return;
+      }
+      setSearchOpen(!searchWrapEl.classList.contains("open"));
+    });
+
+    starBtn.addEventListener("click", toggleBookmark);
+    weightBtn.addEventListener("click", cyclePoemWeight);
+    bookmarkListBtn.addEventListener("click", () => {
+      setBookmarkPanelOpen(!bookmarkPanelEl.classList.contains("open"));
+    });
+    bookmarkCloseBtnEl.addEventListener("click", () => {
+      setBookmarkPanelOpen(false);
+      resetBookmarkWindowPosition();
+    });
+    settingCloseBtnEl.addEventListener("click", () => {
+      setSearchSettingOpen(false);
+      resetSearchSettingPosition();
+    });
+    dynastyLimitEnabledEl.addEventListener("change", () => {
+      dynastyLimitValueEl.disabled = !dynastyLimitEnabledEl.checked;
+      saveSearchSetting(getSearchSetting());
+    });
+    dynastyLimitValueEl.addEventListener("change", () => {
+      const val = Math.min(Math.max(Number(dynastyLimitValueEl.value || 500), 50), 2000);
+      dynastyLimitValueEl.value = String(val);
+      saveSearchSetting(getSearchSetting());
+    });
+    searchRunBtnEl.addEventListener("click", runSearch);
+    searchCloseBtnEl.addEventListener("click", () => setSearchOpen(false));
+    resultCloseBtnEl.addEventListener("click", () => {
+      searchResultsEl.classList.remove("open");
+      resetResultWindowPosition();
+    });
+    searchInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") runSearch();
+    });
+    subBtns.forEach((el) => {
+      el.addEventListener("click", () => setSearchField(el.dataset.field || "title"));
+    });
+    themeBtn.addEventListener("click", () => {
+      const next = rootEl.dataset.theme === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    setSearchField("title");
+    applySearchSettingUi(loadSearchSetting());
+    applyPoemWeightLevel(getPoemWeightLevel());
+    applyTheme(getPreferredTheme());
+    setTodayText();
+    resetSearchSettingPosition();
+    resetBookmarkWindowPosition();
+    updateBookmarkBtn();
+    enableWindowDrag(searchResultsEl, resultHeadEl);
+    enableWindowDrag(bookmarkPanelEl, bookmarkHeadEl);
+    enableWindowDrag(searchSettingEl, searchSettingHeadEl);
+    loadPoem();
+  </script>
+</body>
+</html>

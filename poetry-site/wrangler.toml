@@ -1,0 +1,7 @@
+name = "poetry-site"
+compatibility_date = "2026-03-22"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "poetry_d1"
+database_id = "YOUR_D1_UUID"
